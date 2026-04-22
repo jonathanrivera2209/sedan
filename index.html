@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kia Banner Interactivo - Final Premium</title>
+    <style>
+        :root {
+            --ancho: 300px;
+            --alto: 600px;
+            --grosor-borde: 4px;
+            --color-luz: #ffffff;
+            --velocidad-borde: 2s;
+        }
+
+        #banner-kia {
+            width: var(--ancho);
+            height: var(--alto);
+            position: relative;
+            background-color: #000;
+            overflow: hidden;
+            cursor: pointer;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Capa de la imagen inicial (oscura) */
+        #capa-inicial {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('imagen1.jpg');
+            background-size: cover;
+            background-position: center;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-out;
+        }
+
+        /* BOTÓN QUE PALPITA */
+        #texto-guia {
+            color: white;
+            font-size: 13px;
+            letter-spacing: 2px;
+            padding: 10px 20px;
+            border: 1px solid rgba(255,255,255,0.7);
+            background: rgba(0,0,0,0.4);
+            text-transform: uppercase;
+            text-align: center;
+            /* Animación de palpitación */
+            animation: palpitar 2s infinite ease-in-out;
+        }
+
+        @keyframes palpitar {
+            0% { 
+                transform: scale(1); 
+                box-shadow: 0 0 0px rgba(255,255,255,0);
+                border-color: rgba(255,255,255,0.5);
+            }
+            50% { 
+                transform: scale(1.05); 
+                box-shadow: 0 0 15px rgba(255,255,255,0.3);
+                border-color: rgba(255,255,255,1);
+            }
+            100% { 
+                transform: scale(1); 
+                box-shadow: 0 0 0px rgba(255,255,255,0);
+                border-color: rgba(255,255,255,0.5);
+            }
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            z-index: 5;
+            transition: opacity 1s ease-in;
+        }
+
+        /* Bloque de texto promocional final */
+        #bloque-texto-promo {
+            position: absolute;
+            top: 50px;
+            left: 15px;
+            right: 15px;
+            z-index: 30;
+            text-align: center;
+            color: white;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1.5s ease-in, transform 1.2s ease-out;
+            pointer-events: none;
+        }
+
+        .titulo-promo {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo-promo {
+            font-size: 10.5px;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        /* Botón inferior con brillo */
+        #btn-conoce-mas {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%) translateY(15px);
+            z-index: 40;
+            padding: 10px 25px;
+            background: white;
+            color: #000;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            border-radius: 40px;
+            opacity: 0;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transition: opacity 1s ease-in, transform 1s ease-out;
+        }
+
+        #btn-conoce-mas::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.7);
+            transform: rotate(30deg);
+        }
+
+        #banner-kia.revelar-final #btn-conoce-mas::after {
+            animation: brilloBoton 3.5s infinite;
+        }
+
+        @keyframes brilloBoton {
+            0% { left: -60%; }
+            15% { left: 120%; }
+            100% { left: 120%; }
+        }
+
+        /* Estados Activos */
+        #banner-kia.activo #capa-inicial { opacity: 0; pointer-events: none; }
+        #banner-kia.activo video { opacity: 1; }
+        
+        #banner-kia.revelar-final #bloque-texto-promo {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #banner-kia.revelar-final #btn-conoce-mas {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Marco de luz SVG */
+        .contenedor-borde { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+        .rect-destello {
+            fill: none;
+            stroke: var(--color-luz);
+            stroke-width: var(--grosor-borde);
+            stroke-dasharray: 1800;
+            stroke-dashoffset: 1800;
+            transition: stroke-dashoffset var(--velocidad-borde) linear;
+        }
+        #banner-kia.activo .rect-destello { stroke-dashoffset: 0; }
+
+        .marco-final {
+            position: absolute;
+            inset: 0;
+            border: var(--grosor-borde) solid var(--color-luz);
+            opacity: 0;
+            z-index: 21;
+            box-shadow: inset 0 0 10px var(--color-luz), 0 0 10px var(--color-luz);
+        }
+        #banner-kia.activo .marco-final {
+            opacity: 0.7;
+            transition: opacity 0.5s ease-in var(--velocidad-borde);
+        }
+    </style>
+</head>
+<body>
+
+<div id="banner-kia" onclick="activarBanner()" onmouseenter="activarBanner()">
+    
+    <div id="capa-inicial">
+        <div id="texto-guia">Toca para descubrir</div>
+    </div>
+
+    <video id="video-kia" playsinline muted>
+        <source src="video.mp4" type="video/mp4">
+    </video>
+
+    <svg class="contenedor-borde" width="300" height="600">
+        <rect class="rect-destello" x="2" y="2" width="296" height="596" />
+    </svg>
+    
+    <div class="marco-final"></div>
+
+    <div id="bloque-texto-promo">
+        <div class="titulo-promo">
+            Estrena con bono de hasta<br>
+            <span style="font-size: 23px;">$25,000 al enganche<sup>(1)</sup></span>
+        </div>
+        <div class="subtitulo-promo">
+            y participa para poder ganar un <span style="font-weight: 700;">boleto doble</span><br>
+            para la inauguración de la <span style="font-weight: 700;">Copa Mundial de la FIFA 2026™<sup>(2)</sup></span>
+        </div>
+    </div>
+
+    <a href="https://www.kia.com" target="_blank" id="btn-conoce-mas">Conoce más</a>
+</div>
+
+<script>
+    const banner = document.getElementById('banner-kia');
+    const video = document.getElementById('video-kia');
+    let iniciado = false;
+
+    function activarBanner() {
+        if (!iniciado) {
+            iniciado = true;
+            banner.classList.add('activo');
+            video.play();
+        }
+    }
+
+    video.onended = () => {
+        banner.classList.add('revelar-final');
+    };
+</script>
+
+</body>
+</html>
